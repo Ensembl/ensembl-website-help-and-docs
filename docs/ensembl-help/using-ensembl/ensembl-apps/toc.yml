@@ -2,10 +2,12 @@
   href: genome-selector/toc.yml
 - name: Genome browser
   href: genome-browser/toc.yml
-- name: Alignments viewer
-  href: alignments-viewer/toc.yml
 - name: Feature explorer
   href: feature-explorer/toc.yml
+- name: Sequence explorer
+  href: sequence-viewer/toc.yml
+- name: Alignments viewer
+  href: alignments-viewer/toc.yml
 - name: BLAST
   href: blast/toc.yml
 - name: Ensembl Variant Effect Predictor (VEP)
