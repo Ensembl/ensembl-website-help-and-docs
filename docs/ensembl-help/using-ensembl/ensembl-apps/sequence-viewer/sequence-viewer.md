@@ -21,7 +21,7 @@ Flanking Sequence adds bases upstream (5′) or downstream (3′). Enter the num
 
 Orientation lets you display the reverse complement.
 
-The Annotation key in the right-hand panel explains the colours used to highlight exons, introns, coding sequence and untranslated regions (UTRs). Mixed annotations mark regions where exons from different transcripts of the same gene overlap.
+The Annotation key in the right-hand panel explains the colours used to highlight exons, introns, coding sequence and untranslated regions (UTRs). Mixed annotations mark regions classified differently across the selected transcripts of the same gene. For example, a region may be part of a coding exon in one transcript, an intron in another, or a UTR in a third.
 
 
 ![](media/sequence-viewer-002.png)
