@@ -4,7 +4,7 @@
   href: genome-browser/toc.yml
 - name: Feature explorer
   href: feature-explorer/toc.yml
-- name: Sequence explorer
+- name: Sequence viewer
   href: sequence-viewer/toc.yml
 - name: Alignments viewer
   href: alignments-viewer/toc.yml
