@@ -8,12 +8,9 @@ description: Information about using the Sequence viewer
 
 Open Sequence viewer from the Ensembl navigation bar.
 
-Click _Manage_ next to Genomes in use and select your genome of interest.
-
 ![](media/sequence-viewer-000.png)
 
-
-Enter gene or transcript ID or genomic location in the search box and click _Find_.
+Enter gene or transcript ID or genomic location in the search box and click _Find_. You can search for genes and features in genomes you have already selected with [Genome selector](https://www.ensembl.org/genome-selector).
 
 ![](media/sequence-viewer-001.png)
 
