@@ -5,14 +5,14 @@
   "main": "index.js",
   "scripts": {
     "clean": "rm -rf ./build",
-    "dev": "ts-node-dev --respawn --transpile-only src/server/index.ts",
-    "prebuild": "npm run clean && mkdirp build",
-    "build": "npm run build-docs && npm run build-server",
-    "build-docs": "NODE_ENV=build-docs ts-node ./src/build-scripts/index.ts",
-    "build-server": "tsc",
-    "start-server": "NODE_ENV=production node build/src/server/index.js",
-    "test": "jest",
-    "tdd": "jest --watch"
+    "dev": "node --watch src/server/index.ts",
+    "prebuild": "npm run clean && mkdir -p build",
+    "build": "npm run build-docs",
+    "build-docs": "NODE_ENV=build-docs node src/build-scripts/index.ts",
+    "typecheck": "tsc --noEmit",
+    "start-server": "NODE_ENV=production node src/server/index.ts",
+    "test": "node --test 'src/**/*.test.ts'",
+    "tdd": "node --test --watch 'src/**/*.test.ts'"
   },
   "keywords": [],
   "author": "",
