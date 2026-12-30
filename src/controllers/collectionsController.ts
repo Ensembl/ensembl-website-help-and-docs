@@ -1,27 +1,21 @@
-import { Request, Response } from 'express';
+import type { RequestHandler } from 'express';
 
-import { Collection } from '../models';
+import type { DocsQueries } from '../db/docsQueries.ts';
 
-export const getCollection = async (req: Request, res: Response) => {
-  const name = req.query.name as string | undefined;
+export function getCollection(queries: DocsQueries): RequestHandler {
+  return (req, res) => {
+    const { name } = req.query;
 
-  try {
-    const collection: Collection = await Collection.findOne({ where: { name } });
-
-    if (collection) {
-      const articles = collection.articles;
-      res.json(articles);
-    } else {
-      res.status(404);
-      res.json({
-        error: `Article not found`
-      });
+    try {
+      const articles = typeof name === 'string' ? queries.getCollection(name) : undefined;
+      if (articles) {
+        res.json(articles);
+      } else {
+        res.status(404).json({ error: 'No articles found' });
+      }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: 'There was an error processing your request' });
     }
-  } catch (error) {
-    console.log('error', error);
-    res.status(500);
-    res.json({
-      error: 'There was an error processing your request'
-    });
-  }
-};
+  };
+}

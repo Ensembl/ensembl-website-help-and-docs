@@ -1,24 +1,27 @@
-import express from 'express';
+import type { DatabaseSync } from 'node:sqlite';
 import cors from 'cors';
-const app = express();
+import express from 'express';
 
-import config from '../../config';
+import config from '../../config.ts';
+import { getArticle } from '../controllers/articlesController.ts';
+import { getCollection } from '../controllers/collectionsController.ts';
+import { healthcheck } from '../controllers/healthcheckController.ts';
+import { getMenu } from '../controllers/menusController.ts';
+import { search } from '../controllers/searchController.ts';
+import { createDocsQueries } from '../db/docsQueries.ts';
 
-app.use(cors());
-app.disable('x-powered-by');
+export default function createApp(database: DatabaseSync) {
+  const queries = createDocsQueries(database);
+  const app = express();
 
-import { getArticle } from '../controllers/articlesController';
-import { getCollection } from '../controllers/collectionsController';
-import { getMenu } from '../controllers/menusController';
-import { search } from '../controllers/searchController';
-import { healthcheck } from '../controllers/healthcheckController';
+  app.use(cors());
+  app.disable('x-powered-by');
+  app.use('/api/images', express.static(config.buildImagesPath));
+  app.use('/api/article', getArticle(queries));
+  app.use('/api/collection', getCollection(queries));
+  app.use('/api/menus', getMenu(queries));
+  app.use('/api/search', search(queries));
+  app.use('/api/healthcheck', healthcheck);
 
-app.use('/api/images', express.static(config.buildImagesPath));
-
-app.use('/api/article', getArticle);
-app.use('/api/collection', getCollection);
-app.use('/api/menus', getMenu);
-app.use('/api/search', search);
-app.use('/api/healthcheck', healthcheck);
-
-export default app;
+  return app;
+}
