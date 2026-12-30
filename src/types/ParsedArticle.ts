@@ -1,4 +1,4 @@
-import { Relation } from './Relation';
+import type { Relation } from './Relation.ts';
 
 export type ParsedArticle = {
   type: 'article';
