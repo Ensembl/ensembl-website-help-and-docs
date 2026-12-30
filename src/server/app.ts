@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import cors from '@fastify/cors';
 import serveStatic from '@fastify/static';
 import fastify from 'fastify';
+import type { FastifyServerOptions } from 'fastify';
 
 import config from '../../config.ts';
 import { getArticle } from '../controllers/articlesController.ts';
@@ -11,9 +12,18 @@ import { getMenu } from '../controllers/menusController.ts';
 import { search } from '../controllers/searchController.ts';
 import { createDocsQueries } from '../db/docsQueries.ts';
 
-export default function createApp(database: DatabaseSync, imagesPath = config.buildImagesPath) {
+type AppOptions = {
+  imagesPath?: string;
+  logger?: FastifyServerOptions['logger'];
+};
+
+export default function createApp(
+  database: DatabaseSync,
+  { imagesPath = config.buildImagesPath, logger = false }: AppOptions = {}
+) {
   const queries = createDocsQueries(database);
   const app = fastify({
+    logger,
     routerOptions: { caseSensitive: false, ignoreTrailingSlash: true }
   });
 

@@ -38,7 +38,7 @@ before(async () => {
   addArticles(database, [article]);
   addMenus(database, [{ name: 'help', data: [{ ...menuItem, path: article.path }] }]);
   buildIndex(database);
-  app = createApp(database, imagesPath);
+  app = createApp(database, { imagesPath });
   await app.ready();
 });
 

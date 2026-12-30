@@ -13,7 +13,7 @@ export function search(queries: DocsQueries) {
     try {
       reply.send(queries.search(query));
     } catch (error) {
-      console.error(error);
+      req.log.error({ err: error }, 'Article search failed');
       reply.code(404).send({ error: 'Invalid search query' });
     }
   };

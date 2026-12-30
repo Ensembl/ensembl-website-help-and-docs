@@ -18,7 +18,7 @@ export function getMenu(queries: DocsQueries) {
         reply.code(404).send({ error: 'Menu not found' });
       }
     } catch (error) {
-      console.error(error);
+      req.log.error({ err: error }, 'Menu lookup failed');
       reply.code(500).send({ error: 'There was an error processing your request' });
     }
   };

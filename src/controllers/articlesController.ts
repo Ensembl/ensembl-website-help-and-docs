@@ -43,7 +43,7 @@ export function getArticle(queries: DocsQueries) {
           reply.send(summary);
       }
     } catch (error) {
-      console.error(error);
+      req.log.error({ err: error }, 'Article lookup failed');
       reply.code(500).send({ error: 'There was an error processing your request' });
     }
   };
