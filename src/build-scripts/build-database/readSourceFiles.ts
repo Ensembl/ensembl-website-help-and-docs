@@ -2,20 +2,20 @@ import fs from 'fs';
 import path from 'path';
 import globby from 'globby';
 import yaml from 'yaml';
-import pickBy from 'lodash/pickBy';
-import uniqBy from 'lodash/uniqBy';
+import pickBy from 'lodash/pickBy.js';
+import uniqBy from 'lodash/uniqBy.js';
 
-import config from '../../../config';
-import { pathToMenuNameMap } from './menuNameToPathMap';
+import config from '../../../config.ts';
+import { pathToMenuNameMap } from './menuNameToPathMap.ts';
 
-import parseMarkdown from './parseMarkdown';
+import parseMarkdown from './parseMarkdown.ts';
 import {
   slugifyPath,
   fromDocumentsRoot
- } from '../filePathHelpers';
- import { buildPageUrl } from './buildPageUrl';
+} from '../filePathHelpers.ts';
+import { buildPageUrl } from './buildPageUrl.ts';
 
-import { ParsedMenuItem } from './build-menus/buildMenus';
+import type { ParsedMenuItem } from './build-menus/buildMenus.ts';
 
 const fsPromises = fs.promises;
 
@@ -86,7 +86,7 @@ const getAllArticlesFromMenu = (collectionName: string, menuItems: ParsedMenuIte
 // Question: should this be a requirement?
 // I.e. do we make sure that a single article never is referred to by more than 1 url?
 const verifyUrlUniqueness = (articleMetadata: ArticleMetadata[]) => {
-  const tracker: Record<string, string> = {};
+  const tracker: Record<string, string | undefined> = {};
   for (const item of articleMetadata) {
     const { path, url } = item;
     if (!tracker[path]) {
@@ -151,7 +151,7 @@ const buildUrlForArticleWithoutMenu = (article: { path: string, type: string, ti
     .split(path.sep)
     .filter(Boolean)
     .shift();
-  const urlNamespace = pathToMenuNameMap.get(dirName);
+  const urlNamespace = dirName ? pathToMenuNameMap.get(dirName) : undefined;
 
   if (!urlNamespace) {
     throw new Error(`Could not create url for file ${article.path}`);

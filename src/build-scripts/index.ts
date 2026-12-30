@@ -1,23 +1,23 @@
-import buildDatabase from './build-database';
-import buildIndex from './build-index';
-import copyAssets from './/copy-assets';
+import { mkdirSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 
-const build = async () => {
-  try {
-    await buildDatabase();
-    await buildIndex();
-    await copyAssets();
-  } catch (error) {
-    console.error('Error building the project', error);
-  }
-};
+import config from '../../config.ts';
+import buildDatabase from './build-database/index.ts';
+import copyAssets from './copy-assets/index.ts';
 
-(async () => {
+try {
+  mkdirSync(config.buildPath, { recursive: true });
+
+  const database = new DatabaseSync(config.databasePath);
   try {
-    await build();
-    process.exit(0);
-  } catch (error) {
-    console.log(error);
-    process.exit(1);
+    await buildDatabase(database);
+  } finally {
+    database.close();
   }
-})();
+
+  await copyAssets();
+  console.log('Documentation database generated successfully');
+} catch (error) {
+  console.error('Error building the documentation', error);
+  process.exitCode = 1;
+}

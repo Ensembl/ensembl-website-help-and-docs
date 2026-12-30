@@ -1,23 +1,13 @@
-import { getManager } from 'typeorm';
+import type { DatabaseSync } from 'node:sqlite';
 
-const buildIndex = async () => {
-  const entityManager = getManager();
-  await entityManager.query('CREATE VIRTUAL TABLE searchable_articles USING FTS5(title, body)');
-  await entityManager.query('CREATE TABLE articles_to_searchable_articles (article_id INT NOT NULL, searchable_article_id INT NOT NULL)');
-  const allArticles = await entityManager.query('SELECT id, title, body, url FROM articles');
-  
-  for (const article of allArticles) {
-    if (article.url && article.body) {
-      const searchableArticleId = await entityManager.query(
-        'INSERT INTO searchable_articles(title, body) VALUES($1, $2)',
-        [article.title, article.body]
-      );
-      await entityManager.query(
-        'INSERT INTO articles_to_searchable_articles(article_id, searchable_article_id) VALUES($1, $2)',
-        [article.id, searchableArticleId]
-      );
-    }
-  }
-};
+export default function buildIndex(database: DatabaseSync): void {
+  database.exec(`
+    INSERT INTO searchable_articles (rowid, title, body)
+    SELECT id, title, body
+    FROM articles
+    WHERE url <> '' AND body <> '';
 
-export default buildIndex;
+    INSERT INTO articles_to_searchable_articles (article_id, searchable_article_id)
+    SELECT rowid, rowid FROM searchable_articles;
+  `);
+}

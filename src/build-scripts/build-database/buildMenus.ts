@@ -1,9 +1,9 @@
 import path from 'path';
 
-import config from '../../../config';
+import config from '../../../config.ts';
 
-import { createMenu } from './build-menus/buildMenus';
-import { menuNameToPathMap } from './menuNameToPathMap';
+import { createMenu } from './build-menus/buildMenus.ts';
+import { menuNameToPathMap } from './menuNameToPathMap.ts';
 
 const { docsPath } = config;
 
@@ -13,21 +13,15 @@ const menuPaths = [...menuNameToPathMap.entries()]
   );
 
 
-const buildMenus = async () => {
-  try {
-    const menuPromises = menuPaths.map(async ([name, tocPath]) => ({
-      name,
-      data: await createMenu({
-        tocPath,
-        urlNamespace: `/${name}`
-      })
-    }));
-    return await Promise.all(menuPromises);
-  } catch (error) {
-    console.log('Error building the menus');
-    console.log(error);
-    process.exit(1);
-  }
-};
+const buildMenus = () => Promise.all(
+  menuPaths.map(async ([name, tocPath]) => {
+    try {
+      const data = await createMenu({ tocPath, urlNamespace: `/${name}` });
+      return { name, data };
+    } catch (error) {
+      throw new Error(`Error building the ${name} menu from ${tocPath}`, { cause: error });
+    }
+  })
+);
 
 export default buildMenus;
