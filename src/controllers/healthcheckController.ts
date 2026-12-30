@@ -1,7 +1,1 @@
-import type { Request, Response } from 'express';
-
-export const healthcheck = (request: Request, response: Response) => {
-  response.json({
-    message: 'Doing fine'
-  });
-};
+export const healthcheck = async () => ({ message: 'Doing fine' });

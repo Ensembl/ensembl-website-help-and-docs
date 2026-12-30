@@ -18,16 +18,15 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "cors": "2.8.5",
-    "express": "4.17.1",
+    "@fastify/cors": "11.4.3",
+    "@fastify/static": "9.3.0",
+    "fastify": "5.12.10",
     "fs-extra": "9.1.0",
     "globby": "11.0.2",
     "lodash": "4.17.21"
   },
   "devDependencies": {
     "@sindresorhus/slugify": "1.1.0",
-    "@types/cors": "2.8.10",
-    "@types/express": "4.17.11",
     "@types/fs-extra": "9.0.7",
     "@types/lodash": "4.14.168",
     "@types/node": "26.6.12",

@@ -1,21 +1,21 @@
-import type { RequestHandler } from 'express';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import type { DocsQueries } from '../db/docsQueries.ts';
 
-export function getCollection(queries: DocsQueries): RequestHandler {
-  return (req, res) => {
+export function getCollection(queries: DocsQueries) {
+  return (req: FastifyRequest<{ Querystring: { name?: unknown } }>, reply: FastifyReply) => {
     const { name } = req.query;
 
     try {
       const articles = typeof name === 'string' ? queries.getCollection(name) : undefined;
       if (articles) {
-        res.json(articles);
+        reply.send(articles);
       } else {
-        res.status(404).json({ error: 'No articles found' });
+        reply.code(404).send({ error: 'No articles found' });
       }
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: 'There was an error processing your request' });
+      reply.code(500).send({ error: 'There was an error processing your request' });
     }
   };
 }

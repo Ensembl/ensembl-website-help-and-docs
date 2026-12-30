@@ -1,20 +1,20 @@
-import type { RequestHandler } from 'express';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import type { DocsQueries } from '../db/docsQueries.ts';
 
-export function search(queries: DocsQueries): RequestHandler {
-  return (req, res) => {
+export function search(queries: DocsQueries) {
+  return (req: FastifyRequest<{ Querystring: { query?: unknown } }>, reply: FastifyReply) => {
     const { query } = req.query;
     if (typeof query !== 'string' || !query) {
-      res.status(400).json({ error: 'Query parameter cannot be empty' });
+      reply.code(400).send({ error: 'Query parameter cannot be empty' });
       return;
     }
 
     try {
-      res.json(queries.search(query));
+      reply.send(queries.search(query));
     } catch (error) {
       console.error(error);
-      res.status(404).json({ error: 'Invalid search query' });
+      reply.code(404).send({ error: 'Invalid search query' });
     }
   };
 }

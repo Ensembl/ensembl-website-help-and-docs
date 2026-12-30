@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
-import cors from 'cors';
-import express from 'express';
+import cors from '@fastify/cors';
+import serveStatic from '@fastify/static';
+import fastify from 'fastify';
 
 import config from '../../config.ts';
 import { getArticle } from '../controllers/articlesController.ts';
@@ -10,18 +11,24 @@ import { getMenu } from '../controllers/menusController.ts';
 import { search } from '../controllers/searchController.ts';
 import { createDocsQueries } from '../db/docsQueries.ts';
 
-export default function createApp(database: DatabaseSync) {
+export default function createApp(database: DatabaseSync, imagesPath = config.buildImagesPath) {
   const queries = createDocsQueries(database);
-  const app = express();
+  const app = fastify({
+    routerOptions: { caseSensitive: false, ignoreTrailingSlash: true }
+  });
 
-  app.use(cors());
-  app.disable('x-powered-by');
-  app.use('/api/images', express.static(config.buildImagesPath));
-  app.use('/api/article', getArticle(queries));
-  app.use('/api/collection', getCollection(queries));
-  app.use('/api/menus', getMenu(queries));
-  app.use('/api/search', search(queries));
-  app.use('/api/healthcheck', healthcheck);
+  app.register(cors, {
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    strictPreflight: false
+  });
+  app.register(serveStatic, { root: imagesPath, prefix: '/api/images/' });
+  app.get('/api/article', getArticle(queries));
+  app.get('/api/collection', getCollection(queries));
+  app.get('/api/menus', getMenu(queries));
+  app.get('/api/search', search(queries));
+  app.get('/api/healthcheck', healthcheck);
+
+  app.addHook('onClose', async () => database.close());
 
   return app;
 }
