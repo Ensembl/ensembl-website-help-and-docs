@@ -1,3 +1,3 @@
-export { Article } from './Article';
-export { Menu } from './Menu';
-export { Collection } from './Collection';
+export { Article } from './Article.ts';
+export { Menu } from './Menu.ts';
+export { Collection } from './Collection.ts';

@@ -5,7 +5,7 @@ import {
   BaseEntity
 } from "typeorm";
 
-@Entity()
+@Entity('menus')
 export class Menu extends BaseEntity {
 
   @PrimaryGeneratedColumn()

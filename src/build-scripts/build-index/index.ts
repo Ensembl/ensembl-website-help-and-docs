@@ -4,7 +4,7 @@ const buildIndex = async () => {
   const entityManager = getManager();
   await entityManager.query('CREATE VIRTUAL TABLE searchable_articles USING FTS5(title, body)');
   await entityManager.query('CREATE TABLE articles_to_searchable_articles (article_id INT NOT NULL, searchable_article_id INT NOT NULL)');
-  const allArticles = await entityManager.query('SELECT id, title, body, url FROM article');
+  const allArticles = await entityManager.query('SELECT id, title, body, url FROM articles');
   
   for (const article of allArticles) {
     if (article.url && article.body) {

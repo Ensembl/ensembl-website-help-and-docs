@@ -23,7 +23,7 @@ export const search = async (req: Request, res: Response) => {
 
 const sql = `
   SELECT title, url, body
-  FROM article
+  FROM articles
   WHERE id IN (
     SELECT article_id
     FROM articles_to_searchable_articles

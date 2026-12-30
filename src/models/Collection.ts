@@ -8,7 +8,7 @@ import {
 
 import { Article } from './Article';
 
-@Entity()
+@Entity('collections')
 export class Collection extends BaseEntity {
 
   @PrimaryGeneratedColumn()

@@ -10,7 +10,7 @@ import { Collection } from './Collection';
 
 import { IndexPageItem } from '../types/ParsedIndexPage';
 
-@Entity()
+@Entity('articles')
 export class Article extends BaseEntity {
 
   @PrimaryGeneratedColumn()
