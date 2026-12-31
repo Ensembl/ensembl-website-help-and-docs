@@ -1,4 +1,4 @@
-FROM node:14.16.0
+FROM node:26.15.1
 
 ARG SOURCE_DIR="."
 ARG TARGET_DIR="/srv/ensembl-docs-server"
@@ -12,8 +12,11 @@ WORKDIR ${TARGET_DIR}
 ARG PUBLIC_PATH=/api
 
 RUN npm ci && \
+    npm run typecheck && \
+    npm test && \
     npm run build
 
+ENV NODE_ENV=production
 EXPOSE 3000
 
-CMD [ "npm", "run", "start-server" ]
+CMD ["node", "src/server/index.ts"]
