@@ -7,7 +7,7 @@ type ArticleRow = {
   description: string;
   slug: string;
   filePath: string;
-  url: string | null;
+  url: string;
   body: string | null;
   data: string | null;
 };
@@ -15,7 +15,7 @@ type ArticleRow = {
 type ArticleData = {
   relatedArticles?: number[];
   youtube_id?: string;
-  items?: { title: string; summary: string; url: string | null }[];
+  items?: { title: string; summary: string; url: string }[];
 };
 
 type MenuRow = { name: string; data: string };

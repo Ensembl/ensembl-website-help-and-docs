@@ -7,11 +7,11 @@ import type { ParsedArticle } from '../../types/ParsedArticle.ts';
 import type { ParsedIndexPage } from '../../types/ParsedIndexPage.ts';
 import type { ParsedVideo } from '../../types/ParsedVideo.ts';
 
-type ParsedFile = ParsedArticle | ParsedIndexPage | ParsedVideo;
+type ParsedFile = (ParsedArticle | ParsedIndexPage | ParsedVideo) & { url: string };
 
 type StoredArticle = {
   id: number;
-  url: string | null;
+  url: string;
 };
 
 const getPreparedDbStatements = (database: DatabaseSync) => {
@@ -57,7 +57,7 @@ export default function addArticles(
     }
 
     const filePath = fromDocumentsRoot(file.path);
-    const url = file.url ?? null;
+    const { url } = file;
     const { lastInsertRowid } = dbStatements.insertArticle.run({
       type: file.type,
       title: file.title || 'empty title',

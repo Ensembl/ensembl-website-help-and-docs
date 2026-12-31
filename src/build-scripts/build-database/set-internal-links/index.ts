@@ -10,7 +10,7 @@ import { visitParents } from 'unist-util-visit-parents';
 type ArticleRow = {
   id: number;
   filePath: string;
-  url: string | null;
+  url: string;
   body: string | null;
 };
 
@@ -58,7 +58,7 @@ function isAnchor(node: Node): node is Anchor {
     && typeof (node.properties as Anchor['properties'] | undefined)?.href === 'string';
 }
 
-function rewriteLink(anchor: Anchor, filePath: string, urlsByPath: ReadonlyMap<string, string | null>) {
+function rewriteLink(anchor: Anchor, filePath: string, urlsByPath: ReadonlyMap<string, string>) {
   const { href } = anchor.properties;
 
   if (URL.canParse(href)) {

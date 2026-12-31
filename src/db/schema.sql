@@ -16,11 +16,13 @@ CREATE TABLE articles (
   description TEXT NOT NULL,
   slug TEXT NOT NULL,
   filePath TEXT NOT NULL,
-  url TEXT,
+  url TEXT NOT NULL UNIQUE,
   body TEXT,
   data TEXT,
   collectionId INTEGER REFERENCES collections(id)
 );
+
+CREATE INDEX articles_slug_idx ON articles (slug);
 
 CREATE VIRTUAL TABLE searchable_articles USING fts5(title, body);
 
