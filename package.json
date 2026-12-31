@@ -20,6 +20,7 @@
   "dependencies": {
     "@fastify/cors": "11.4.3",
     "@fastify/static": "9.3.0",
+    "@prometheus-io/client": "0.16.1",
     "fastify": "5.12.10",
     "fs-extra": "9.1.0",
     "globby": "11.0.2",

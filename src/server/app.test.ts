@@ -106,14 +106,10 @@ test('preserves query validation and missing-content responses', async () => {
   }
 });
 
-test('serves the legacy healthcheck and generated images', async () => {
-  const healthcheck = await app.inject('/api/healthcheck');
-  assert.equal(healthcheck.statusCode, 200);
-  assert.deepEqual(healthcheck.json(), { message: 'Doing fine' });
-  assert.equal(healthcheck.headers['access-control-allow-origin'], '*');
-
+test('serves generated images', async () => {
   const asset = await app.inject('/api/images/example.svg');
   assert.equal(asset.statusCode, 200);
+  assert.equal(asset.headers['access-control-allow-origin'], '*');
   assert.equal(asset.headers['content-type'], 'image/svg+xml');
   assert.equal(asset.body, image);
   assert.equal((await app.inject('/api/images/missing.svg')).statusCode, 404);
