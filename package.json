@@ -22,13 +22,11 @@
     "@fastify/static": "11.0.0",
     "@prometheus-io/client": "0.16.1",
     "fastify": "5.12.10",
-    "fs-extra": "11.4.1",
     "globby": "17.0.0",
     "lodash": "4.18.1"
   },
   "devDependencies": {
     "@sindresorhus/slugify": "4.0.1",
-    "@types/fs-extra": "11.0.4",
     "@types/lodash": "4.17.28",
     "@types/node": "26.6.12",
     "@types/unist": "3.0.3",

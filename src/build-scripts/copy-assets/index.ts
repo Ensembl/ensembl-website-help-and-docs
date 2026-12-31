@@ -1,5 +1,5 @@
-import fs from 'fs-extra';
-import path from 'path';
+import { cpSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
 import { globby } from 'globby';
 
 import config from '../../../config.ts';
@@ -17,11 +17,11 @@ const copyAssets = async () => {
 
   const patterns = extensions.map(ext => `${docsPath}/**/*.${ext}`);
   const filePaths = await globby(patterns);
-  fs.mkdirSync(buildImagesPath, { recursive: true });
+  mkdirSync(buildImagesPath, { recursive: true });
   filePaths.forEach((filePath) => {
-    const internalPath = filePath.substr(docsPath.length + 1);
+    const internalPath = path.relative(docsPath, filePath);
     const destinationPath = path.resolve(buildImagesPath, internalPath);
-    fs.copySync(filePath, destinationPath);
+    cpSync(filePath, destinationPath);
   });
 
   console.log('Static assets copied successfully');
