@@ -1,9 +1,7 @@
-import path from 'path';
-import { kebabCase } from 'lodash';
+import path from 'node:path';
+import kebabCase from 'lodash/kebabCase.js';
 
-import config from '../../config';
-
-import { Relation } from '../types/Relation';
+import config from '../../config.ts';
 
 // Transform file path into a slug (hyphen-separates string)
 export const slugifyPath = (filePath: string) => {

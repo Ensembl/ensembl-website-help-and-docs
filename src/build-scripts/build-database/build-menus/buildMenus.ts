@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import yaml from 'yaml';
-import pick from 'lodash/pick';
+import pick from 'lodash/pick.js';
 
-import { buildPageUrl } from '../buildPageUrl';
+import { buildPageUrl } from '../buildPageUrl.ts';
 
 const fsPromises = fs.promises;
 

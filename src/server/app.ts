@@ -1,24 +1,47 @@
-import express from 'express';
-import cors from 'cors';
-const app = express();
+import type { DatabaseSync } from 'node:sqlite';
+import cors from '@fastify/cors';
+import serveStatic from '@fastify/static';
+import fastify, { LogController } from 'fastify';
+import type { FastifyServerOptions } from 'fastify';
 
-import config from '../../config';
+import config from '../../config.ts';
+import { getArticle } from '../controllers/articlesController.ts';
+import { getCollection } from '../controllers/collectionsController.ts';
+import { getMenu } from '../controllers/menusController.ts';
+import { search } from '../controllers/searchController.ts';
+import { createDocsQueries } from '../db/docsQueries.ts';
+import { isMonitoringRoute, registerMonitoring } from './monitoring.ts';
 
-app.use(cors());
-app.disable('x-powered-by');
+type AppOptions = {
+  imagesPath?: string;
+  logger?: FastifyServerOptions['logger'];
+};
 
-import { getArticle } from '../controllers/articlesController';
-import { getCollection } from '../controllers/collectionsController';
-import { getMenu } from '../controllers/menusController';
-import { search } from '../controllers/searchController';
-import { healthcheck } from '../controllers/healthcheckController';
+export default function createApp(
+  database: DatabaseSync,
+  { imagesPath = config.buildImagesPath, logger = false }: AppOptions = {}
+) {
+  const queries = createDocsQueries(database);
+  const app = fastify({
+    logger,
+    logController: new LogController({
+      disableRequestLogging: request => isMonitoringRoute(request.routeOptions.url)
+    }),
+    routerOptions: { caseSensitive: false, ignoreTrailingSlash: true }
+  });
 
-app.use('/api/images', express.static(config.buildImagesPath));
+  app.register(cors, {
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    strictPreflight: false
+  });
+  registerMonitoring(app);
+  app.register(serveStatic, { root: imagesPath, prefix: '/api/images/' });
+  app.get('/api/article', getArticle(queries));
+  app.get('/api/collection', getCollection(queries));
+  app.get('/api/menus', getMenu(queries));
+  app.get('/api/search', search(queries));
 
-app.use('/api/article', getArticle);
-app.use('/api/collection', getCollection);
-app.use('/api/menus', getMenu);
-app.use('/api/search', search);
-app.use('/api/healthcheck', healthcheck);
+  app.addHook('onClose', async () => database.close());
 
-export default app;
+  return app;
+}

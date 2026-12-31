@@ -1,37 +1,25 @@
-import { Request, Response } from 'express';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { Menu } from '../models';
+import type { DocsQueries } from '../db/docsQueries.ts';
 
-export const getMenu = async (req: Request, res: Response) => {
-  const name = req.query.name as string | undefined;
-
-  if (!name) {
-    res.status(400);
-    return res.json({
-      error: 'Name query parameter cannot be empty'
-    });
-  }
-
-  try {
-    const menu: Menu | null = await Menu.findOne({ where: { name } });
-
-    if (menu) {
-      res.json({
-        name: menu.name,
-        items: menu.data,
-      });
-    } else {
-      res.status(404);
-      res.json({
-        error: `Menu not found`
-      });
+export function getMenu(queries: DocsQueries) {
+  return (req: FastifyRequest<{ Querystring: { name?: unknown } }>, reply: FastifyReply) => {
+    const { name } = req.query;
+    if (typeof name !== 'string' || !name) {
+      reply.code(400).send({ error: 'Name query parameter cannot be empty' });
+      return;
     }
-  } catch (error) {
-    res.status(500);
-    console.log('error', error);
-    res.json({
-      error: 'There was an error processing your request'
-    });
-  }
 
-};
+    try {
+      const menu = queries.getMenu(name);
+      if (menu) {
+        reply.send(menu);
+      } else {
+        reply.code(404).send({ error: 'Menu not found' });
+      }
+    } catch (error) {
+      req.log.error({ err: error }, 'Menu lookup failed');
+      reply.code(500).send({ error: 'There was an error processing your request' });
+    }
+  };
+}

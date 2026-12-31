@@ -1,73 +1,81 @@
-import unified from 'unified';
+import path from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
+
 import parse from 'rehype-parse';
 import stringify from 'rehype-stringify';
-import visit from 'unist-util-visit';
-import { Node } from 'unist';
-import path from 'path';
+import { unified } from 'unified';
+import type { Node } from 'unist';
+import { visitParents } from 'unist-util-visit-parents';
 
-import { Article } from '../../../models';
-
-type Params = {
-  article: Article,
-  allArticles: Article[]
+type ArticleRow = {
+  id: number;
+  filePath: string;
+  url: string;
+  body: string | null;
 };
 
-export const setInternalLinks = async () => {
-  const allArticles = await Article.find();
-
-  for (const article of allArticles) {
-    if (article.body) {
-      article.body = await(parseHtml({ article, allArticles }));
-      await article.save();
-    }
-  }
-};
-
-const parseHtml = async (params: Params) => {
-  const html = params.article.body;
-
-  const processedFile = await
-    unified()
-      .use(parse)
-      .use(linksPlugin(params))
-      .use(stringify)
-      .process(html);
-
-  return processedFile.contents as string;
-};
-
-
-const linksPlugin = (params: Params) => () => {
-  
-  const transformer = (tree: Node) => {
-    visit(tree, { tagName : 'a' }, linkVisitor(params));
-  };
-
-  return transformer;
-};
-
-type LinkVisitorParam = Node & {
+type Anchor = Node & {
   properties: {
     href: string;
     rel?: string;
     target?: string;
-  }
+  };
 };
-const linkVisitor = (params: Params) => (node: LinkVisitorParam) => {
-  const { article, allArticles } = params;
-  let { properties: { href } } = node;
 
-  try {
-    new URL(href); // if the href is a full-formed url, assume that it's to an external source
-    node.properties.rel = 'nofollow';
-    node.properties.target = "_blank";
-  } catch {
-    // href is not a proper url; treat it as path
-    const pathToLinkedResource = path.join(article.filePath, href);
-    const linkedArticle = allArticles.find(article => article.filePath === pathToLinkedResource);
-    // TODO?: should the build break if the linked article can't be found? which means the link is likely broken
-    if (linkedArticle) {
-      node.properties.href = linkedArticle.url;
+export async function setInternalLinks(database: DatabaseSync): Promise<void> {
+  const articles = database.prepare(
+    'SELECT id, filePath, url, body FROM articles ORDER BY id'
+  ).all() as ArticleRow[];
+  const urlsByPath = new Map(articles.map(({ filePath, url }) => [filePath, url]));
+  const updateBody = database.prepare('UPDATE articles SET body = :body WHERE id = :id');
+
+  for (const { id, filePath, body } of articles) {
+    if (!body) {
+      continue;
     }
+
+    const processed = await unified()
+      .use(parse)
+      .use(() => (tree: Node) => {
+        visitParents(tree, node => {
+          if (isAnchor(node)) {
+            rewriteLink(node, filePath, urlsByPath);
+          }
+        });
+      })
+      .use(stringify)
+      .process(body);
+
+    updateBody.run({ id, body: String(processed) });
   }
-};
+}
+
+function isAnchor(node: Node): node is Anchor {
+  return node.type === 'element'
+    && 'tagName' in node
+    && node.tagName === 'a'
+    && 'properties' in node
+    && typeof (node.properties as Anchor['properties'] | undefined)?.href === 'string';
+}
+
+function rewriteLink(anchor: Anchor, filePath: string, urlsByPath: ReadonlyMap<string, string>) {
+  const { href } = anchor.properties;
+
+  if (URL.canParse(href)) {
+    anchor.properties.rel = 'nofollow';
+    anchor.properties.target = '_blank';
+    return;
+  }
+
+  const relativeLink = /^([^?#]+)(.*)$/.exec(href);
+  if (!relativeLink) {
+    return;
+  }
+
+  const [, relativePath, suffix] = relativeLink;
+  const linkedPath = path.join(path.dirname(filePath), relativePath);
+  const url = urlsByPath.get(linkedPath);
+  if (url) {
+    anchor.properties.href = url + suffix;
+  }
+}

@@ -1,26 +1,7 @@
-import "reflect-metadata";
-import { createConnection } from "typeorm";
+import { readFileSync } from 'node:fs';
+import type { DatabaseSync } from 'node:sqlite';
 
-import config from '../../config';
-
-import {
-  Article,
-  Collection,
-  Menu
-} from '../models';
-
-const prepareDatabase = async () => {
-  return await createConnection({
-    type: 'sqlite',
-    database: config.databasePath,
-    entities: [
-      Article,
-      Collection,
-      Menu
-    ],
-    synchronize: true,
-    logging: !config.isProduction && !config.isBuildingDocs
-  });
+export default function prepareDatabase(database: DatabaseSync): void {
+  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
+  database.exec(schema);
 }
-
-export default prepareDatabase;

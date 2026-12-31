@@ -1,27 +1,21 @@
-import { Request, Response } from 'express';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { Collection } from '../models';
+import type { DocsQueries } from '../db/docsQueries.ts';
 
-export const getCollection = async (req: Request, res: Response) => {
-  const name = req.query.name as string | undefined;
+export function getCollection(queries: DocsQueries) {
+  return (req: FastifyRequest<{ Querystring: { name?: unknown } }>, reply: FastifyReply) => {
+    const { name } = req.query;
 
-  try {
-    const collection: Collection = await Collection.findOne({ where: { name } });
-
-    if (collection) {
-      const articles = collection.articles;
-      res.json(articles);
-    } else {
-      res.status(404);
-      res.json({
-        error: `Article not found`
-      });
+    try {
+      const articles = typeof name === 'string' ? queries.getCollection(name) : undefined;
+      if (articles) {
+        reply.send(articles);
+      } else {
+        reply.code(404).send({ error: 'No articles found' });
+      }
+    } catch (error) {
+      req.log.error({ err: error }, 'Collection lookup failed');
+      reply.code(500).send({ error: 'There was an error processing your request' });
     }
-  } catch (error) {
-    console.log('error', error);
-    res.status(500);
-    res.json({
-      error: 'There was an error processing your request'
-    });
-  }
-};
+  };
+}

@@ -1,18 +1,14 @@
-import unified from 'unified';
-// @ts-ignore
-import vfile from 'to-vfile';
+import { unified } from 'unified';
+import { readSync } from 'to-vfile';
 import parse from 'remark-parse';
 import remark2rehype from 'remark-rehype';
-// @ts-ignore
 import raw from 'rehype-raw';
-// @ts-ignore
 import extract from 'remark-extract-frontmatter';
 import frontmatter from 'remark-frontmatter';
-// @ts-ignore
 import html from 'rehype-stringify';
 import yaml from 'yaml';
 
-import imagePlugin from './imagePlugin';
+import imagePlugin from './imagePlugin.ts';
 
 const parseMarkdown = async (pathToFile: string) => {
   const processedFile = await
@@ -24,7 +20,7 @@ const parseMarkdown = async (pathToFile: string) => {
       .use(raw)
       .use(imagePlugin)
       .use(html)
-      .process(vfile.readSync(pathToFile));
+      .process(readSync(pathToFile));
 
 
   return {

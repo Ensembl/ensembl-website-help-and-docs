@@ -1,24 +1,27 @@
-import prepareDatabase from '../../db/prepareDatabase';
-import readSourceFiles from './readSourceFiles';
-import addArticles from './addArticles';
-import buildMenus from './buildMenus';
-import addMenus from './addMenus';
-import { setInternalLinks } from './set-internal-links';
+import type { DatabaseSync } from 'node:sqlite';
 
-const buildDatabase = async () => {
+import prepareDatabase from '../../db/prepareDatabase.ts';
+import buildIndex from '../build-index/index.ts';
+import addArticles from './addArticles.ts';
+import addMenus from './addMenus.ts';
+import buildMenus from './buildMenus.ts';
+import readSourceFiles from './readSourceFiles.ts';
+import { setInternalLinks } from './set-internal-links/index.ts';
+
+export default async function buildDatabase(database: DatabaseSync): Promise<void> {
+  const menus = await buildMenus();
+  const files = await readSourceFiles(menus);
+
+  database.exec('BEGIN');
   try {
-    await prepareDatabase();
-    const menus = await buildMenus();
-    const files = await readSourceFiles(menus);
-    await addArticles(files);
-    await addMenus(menus);
-    await setInternalLinks();
-
-    console.log('Documentation database generated successfully');
+    prepareDatabase(database);
+    addArticles(database, files);
+    addMenus(database, menus);
+    await setInternalLinks(database);
+    buildIndex(database);
+    database.exec('COMMIT');
   } catch (error) {
-    console.error('Error building the database', error);
-    process.exit(1);
+    database.exec('ROLLBACK');
+    throw error;
   }
-};
-
-export default buildDatabase;
+}

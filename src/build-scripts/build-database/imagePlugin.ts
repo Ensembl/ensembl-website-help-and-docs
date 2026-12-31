@@ -1,22 +1,16 @@
 import path from 'path';
-import visitParents from 'unist-util-visit-parents';
-import unistUtilIs from 'unist-util-is';
-import { Node } from 'unist';
+import { visitParents } from 'unist-util-visit-parents';
+import { is } from 'unist-util-is';
+import type { Node } from 'unist';
 
-import config from '../../../config';
+import config from '../../../config.ts';
 
 const imagePlugin = () => (tree: Node, file: any) => {
-  // check that the node is an image element
-  const test = (node: Node): node is Node =>
-    unistUtilIs(node, { tagName: 'img' });
-
-  visitParents(
-    tree,
-    test,
-    (node: Node, ancestors) => {
+  visitParents(tree, node => {
+    if (is(node, { tagName: 'img' })) {
       updateImagePath(node as Element, file);
     }
-  );
+  });
 };
 
 type Element = Node & {
