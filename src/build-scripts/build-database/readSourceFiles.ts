@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import { globby } from 'globby';
+import { glob, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import yaml from 'yaml';
 import pickBy from 'lodash/pickBy.js';
 import uniqBy from 'lodash/uniqBy.js';
@@ -16,8 +15,6 @@ import {
 import { buildPageUrl } from './buildPageUrl.ts';
 
 import type { ParsedMenuItem } from './build-menus/buildMenus.ts';
-
-const fsPromises = fs.promises;
 
 type ReadSourceFilesParams = {
   name: string,
@@ -103,27 +100,29 @@ const verifyUrlUniqueness = (articleMetadata: ArticleMetadata[]) => {
 // this function should add articles that are not listed in the menus
 const getRemainingArticlesMetadata = async (existingArticles: ArticleMetadata[]) => {
   const { docsPath } = config;
-  const filePatterns = [
-    `${docsPath}/**/*.md`,
-    `${docsPath}/**/*.yml`,
-    `!${docsPath}/**/toc.yml`,
-  ];
-  const allFilePaths = await globby(filePatterns);
-
   const usedPaths = new Set(existingArticles.map(({ path }) => path));
-  const newPaths = allFilePaths.filter(path => !usedPaths.has(path));
-  const newArticleMedadata: ArticleMetadata[] = newPaths.map(filePath => ({
+  const newPaths: string[] = [];
+  for await (const entry of glob(['**/*.md', '**/*.yml'], {
+    cwd: docsPath,
+    exclude: ['**/toc.yml'],
+    withFileTypes: true
+  })) {
+    const filePath = path.join(entry.parentPath, entry.name);
+    if (entry.isFile() && !usedPaths.has(filePath)) {
+      newPaths.push(filePath);
+    }
+  }
+
+  return newPaths.sort().map<ArticleMetadata>(filePath => ({
     path: filePath,
     type: 'article' // for video articles this will be updated when the yml files get read and parsed
   }));
-
-  return newArticleMedadata;
 };
 
 const createArticlesIterator = async function*(articleMetadata: ArticleMetadata[]) {
   for (const item of articleMetadata) {
     const filePath = item.path;
-    const fileContent = await fsPromises.readFile(filePath, 'utf-8');
+    const fileContent = await readFile(filePath, 'utf-8');
     let parsedFileContent;
     if (isMarkdownFile(filePath)) {
       parsedFileContent = await parseMarkdown(filePath);
