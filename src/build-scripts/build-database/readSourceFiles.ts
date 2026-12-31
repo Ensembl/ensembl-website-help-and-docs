@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import globby from 'globby';
+import { globby } from 'globby';
 import yaml from 'yaml';
 import pickBy from 'lodash/pickBy.js';
 import uniqBy from 'lodash/uniqBy.js';

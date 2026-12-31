@@ -1,13 +1,13 @@
 import path from 'path';
-import visitParents from 'unist-util-visit-parents';
-import unistUtilIs from 'unist-util-is';
+import { visitParents } from 'unist-util-visit-parents';
+import { is } from 'unist-util-is';
 import type { Node } from 'unist';
 
 import config from '../../../config.ts';
 
 const imagePlugin = () => (tree: Node, file: any) => {
   visitParents(tree, node => {
-    if (unistUtilIs(node, { tagName: 'img' })) {
+    if (is(node, { tagName: 'img' })) {
       updateImagePath(node as Element, file);
     }
   });

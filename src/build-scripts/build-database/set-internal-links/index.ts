@@ -3,9 +3,9 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import parse from 'rehype-parse';
 import stringify from 'rehype-stringify';
-import unified from 'unified';
+import { unified } from 'unified';
 import type { Node } from 'unist';
-import visitParents from 'unist-util-visit-parents';
+import { visitParents } from 'unist-util-visit-parents';
 
 type ArticleRow = {
   id: number;
@@ -52,7 +52,9 @@ export async function setInternalLinks(database: DatabaseSync): Promise<void> {
 
 function isAnchor(node: Node): node is Anchor {
   return node.type === 'element'
+    && 'tagName' in node
     && node.tagName === 'a'
+    && 'properties' in node
     && typeof (node.properties as Anchor['properties'] | undefined)?.href === 'string';
 }
 
